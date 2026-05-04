@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aether Vault | Dashboard</title>
+    <link rel="icon" type="image/png" href="favicon.png">
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            display: block;
+            overflow: hidden;
+            cursor: default;
+            user-select: auto;
+        }
+        .dashboard {
+            position: relative;
+            z-index: 10;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 50px;
+            box-sizing: border-box;
+            overflow-y: auto;
+        }
+        .dash-title {
+            font-size: 3rem;
+            font-weight: 200;
+            letter-spacing: 15px;
+            text-transform: uppercase;
+            color: var(--text);
+            text-shadow: 0 0 20px var(--glow-cyan);
+            margin-bottom: 50px;
+        }
+        .folder-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 30px;
+            width: 100%;
+            max-width: 1200px;
+        }
+        .folder-card {
+            background: rgba(10, 10, 10, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-top-color: var(--glow-cyan);
+            border-radius: 12px;
+            padding: 40px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            text-decoration: none;
+            color: var(--text);
+            backdrop-filter: blur(5px);
+        }
+        .folder-card:hover {
+            transform: translateY(-10px);
+            border-color: var(--glow-cyan);
+            box-shadow: 0 15px 40px rgba(0, 229, 255, 0.3);
+            background: rgba(20, 20, 20, 0.8);
+        }
+        .folder-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            color: var(--glow-cyan);
+            text-shadow: 0 0 15px var(--glow-cyan);
+        }
+        .folder-name {
+            font-size: 1.2rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+        .search-bar {
+            width: 100%;
+            max-width: 600px;
+            margin-bottom: 40px;
+            padding: 15px 25px;
+            border-radius: 30px;
+            border: 1px solid rgba(0, 229, 255, 0.3);
+            background: rgba(0, 0, 0, 0.6);
+            color: white;
+            font-size: 1.2rem;
+            outline: none;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(5px);
+        }
+        .search-bar:focus {
+            border-color: var(--glow-cyan);
+            box-shadow: 0 0 20px rgba(0, 229, 255, 0.4);
+        }
+    </style>
+</head>
+<body>
+    <div class="amb amb-1"></div>
+    <div class="amb amb-2"></div>
+
+    <div class="dashboard">
+        <div class="dash-title">Aether Vault</div>
+        
+        <input type="text" id="searchInput" class="search-bar" placeholder="Search folders..." autocomplete="off">
+        
+        <div class="folder-grid" id="folderGrid">
+            <!-- Populated by JS -->
+        </div>
+    </div>
+
+    <script>
+        let allFolders = [];
+
+        async function loadFolders() {
+            const r = await fetch('/api/folders');
+            allFolders = await r.json();
+            
+            // Sort alphabetically for easier finding
+            allFolders.sort((a, b) => a.toLowerCase().localeCompare(b.toLowerCase()));
+            
+            renderFolders(allFolders);
+        }
+
+        function renderFolders(folders) {
+            const grid = document.getElementById('folderGrid');
+            grid.innerHTML = '';
+            
+            folders.forEach(f => {
+                const a = document.createElement('a');
+                a.className = 'folder-card';
+                a.href = `carousel.html?folder=${encodeURIComponent(f)}`;
+                
+                a.innerHTML = `
+                    <div class="folder-icon">⟡</div>
+                    <div class="folder-name">${f}</div>
+                `;
+                grid.appendChild(a);
+            });
+        }
+
+        document.getElementById('searchInput').addEventListener('input', (e) => {
+            const query = e.target.value.toLowerCase();
+            const filtered = allFolders.filter(f => f.toLowerCase().includes(query));
+            renderFolders(filtered);
+        });
+
+        loadFolders();
+    </script>
+</body>
+</html>
