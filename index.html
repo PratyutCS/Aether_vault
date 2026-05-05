@@ -13,6 +13,7 @@
             overflow: hidden;
             cursor: default;
             user-select: auto;
+            color: white;
         }
         .dashboard {
             position: relative;
@@ -91,6 +92,26 @@
             border-color: var(--glow-cyan);
             box-shadow: 0 0 20px rgba(0, 229, 255, 0.4);
         }
+        /* ─── fireflies ─── */
+        .firefly {
+            position: fixed;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 5;
+            mix-blend-mode: screen;
+            animation: fireflyFloat linear infinite, fireflyGlow ease-in-out infinite alternate;
+        }
+        @keyframes fireflyFloat {
+            0%   { transform: translate(0, 0); }
+            25%  { transform: translate(calc(var(--dx1) * 1px), calc(var(--dy1) * 1px)); }
+            50%  { transform: translate(calc(var(--dx2) * 1px), calc(var(--dy2) * 1px)); }
+            75%  { transform: translate(calc(var(--dx3) * 1px), calc(var(--dy3) * 1px)); }
+            100% { transform: translate(0, 0); }
+        }
+        @keyframes fireflyGlow {
+            0%   { opacity: 0.15; box-shadow: 0 0 4px rgba(240,255,66,0.3); }
+            100% { opacity: 0.8;  box-shadow: 0 0 12px rgba(240,255,66,0.8), 0 0 24px rgba(240,255,66,0.4); }
+        }
     </style>
 </head>
 <body>
@@ -144,6 +165,30 @@
         });
 
         loadFolders();
+
+        // ── Fireflies ──
+        (function spawnFireflies() {
+            const count = 30;
+            for (let i = 0; i < count; i++) {
+                const f = document.createElement('div');
+                f.className = 'firefly';
+                const size = 2 + Math.random() * 4;
+                f.style.width = size + 'px';
+                f.style.height = size + 'px';
+                f.style.left = Math.random() * 100 + 'vw';
+                f.style.top = Math.random() * 100 + 'vh';
+                f.style.background = `hsl(${60 + Math.random() * 20}, 100%, ${70 + Math.random() * 20}%)`;
+                f.style.setProperty('--dx1', (Math.random() - 0.5) * 200);
+                f.style.setProperty('--dy1', (Math.random() - 0.5) * 200);
+                f.style.setProperty('--dx2', (Math.random() - 0.5) * 200);
+                f.style.setProperty('--dy2', (Math.random() - 0.5) * 200);
+                f.style.setProperty('--dx3', (Math.random() - 0.5) * 200);
+                f.style.setProperty('--dy3', (Math.random() - 0.5) * 200);
+                f.style.animationDuration = (8 + Math.random() * 15) + 's, ' + (2 + Math.random() * 3) + 's';
+                f.style.animationDelay = (Math.random() * 10) + 's, ' + (Math.random() * 3) + 's';
+                document.body.appendChild(f);
+            }
+        })();
     </script>
 </body>
 </html>

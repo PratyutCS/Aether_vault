@@ -25,6 +25,7 @@
     let head = N;           // next forward image
     let tail = -1;          // next backward image
     let prevAngle = 0;
+    let lastCounterUpdate = 0; // throttle counter DOM writes
 
     // ── Fetch ──
     async function load() {
@@ -149,14 +150,18 @@
             }
         }
 
-        // Counter
-        let best = 999, fi = 0;
-        for (const c of cards) {
-            const v = norm(c.fixedAngle + angle);
-            const d = Math.min(v, 360 - v);
-            if (d < best) { best = d; fi = c.imageIdx; }
+        // Counter (throttled to ~10fps to avoid layout thrash)
+        const now = performance.now();
+        if (now - lastCounterUpdate > 100) {
+            lastCounterUpdate = now;
+            let best = 999, fi = 0;
+            for (const c of cards) {
+                const v = norm(c.fixedAngle + angle);
+                const d = Math.min(v, 360 - v);
+                if (d < best) { best = d; fi = c.imageIdx; }
+            }
+            counter.textContent = `${wrap(fi) + 1} / ${total === Infinity ? '…' : total}`;
         }
-        counter.textContent = `${wrap(fi) + 1} / ${total === Infinity ? '…' : total}`;
     }
 
     // ── Popup ──
@@ -196,7 +201,7 @@
         if (!lastTime) lastTime = now;
         const dt = Math.min(now - lastTime, 50); // Cap at 50ms to prevent massive jumps
         lastTime = now;
-        
+
         // Scale factor: 1.0 at 60fps (16.66ms per frame)
         const fs = dt / 16.666;
 
@@ -208,13 +213,18 @@
         }
 
         if (isAutoRotate && !isDragging) {
-            target -= autoSpeed * fs; // Real-time rotation independent of framerate
+            target -= autoSpeed * fs;
         }
 
-        // Spring interpolation (simplified frame scaling)
-        angle += (target - angle) * (1 - Math.pow(0.94, fs));
-        
-        ring.style.transform = `rotateY(${angle}deg)`;
+        // Spring interpolation with dead-zone to prevent perpetual micro-jitter
+        const diff = target - angle;
+        if (Math.abs(diff) > 0.001) {
+            angle += diff * (1 - Math.pow(0.94, fs));
+        } else {
+            angle = target;
+        }
+
+        ring.style.transform = `rotateY(${angle}deg) translateZ(0)`;
         recycle();
         requestAnimationFrame(tick);
     }
@@ -264,8 +274,8 @@
 
     // ── Auto Rotate ──
     let isAutoRotate = false;
-    let autoSpeed = 0.4;
-    
+    let autoSpeed = 0.3;
+
     const autoBtn = document.getElementById('autoRotateBtn');
     const autoSlower = document.getElementById('autoSlowerBtn');
     const autoFaster = document.getElementById('autoFasterBtn');

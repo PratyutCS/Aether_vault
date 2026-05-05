@@ -4,13 +4,15 @@
     --glass-border: rgba(255, 255, 255, 0.08);
     --glow-cyan: #00e5ff;
     --glow-violet: #8b00ff;
+    --text: rgba(255, 255, 255, 0.9);
 }
 
-* { margin: 0; padding: 0; box-sizing: border-box; }
+* { margin: 0; padding: 0; box-sizing: border-box; color: rgba(255,255,255,0.9) !important; }
 
 body {
     background: radial-gradient(ellipse at 50% 50%, #0c0c1e 0%, var(--bg) 70%);
     font-family: 'Inter', sans-serif;
+    color: var(--text);
     height: 100vh;
     overflow: hidden;
     display: flex;

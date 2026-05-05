@@ -117,7 +117,11 @@ const server = http.createServer((req, res) => {
         });
         fs.createReadStream(filePath, { start, end }).pipe(res);
     } else {
-        res.writeHead(200, { 'Content-Type': mime, 'Content-Length': stat.size });
+        const headers = { 'Content-Type': mime, 'Content-Length': stat.size };
+        if (['.html', '.css', '.js'].includes(ext)) {
+            headers['Cache-Control'] = 'no-store';
+        }
+        res.writeHead(200, headers);
         fs.createReadStream(filePath).pipe(res);
     }
 });
